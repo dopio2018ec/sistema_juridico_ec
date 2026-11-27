@@ -39,6 +39,7 @@ app/Views/           Plantillas PHP puras (sin motor de templates) + Bootstrap 5
 routes/web.php       Unica fuente de verdad de rutas, middleware y permisos por rol
 config/              app.php (debug, timezone, etc.) y database.php
 bin/create-admin.php Unica forma de crear el primer ADMINISTRADOR (rechaza ejecucion fuera de CLI)
+public/assets/js/    JS del lado cliente (app.js, articulos.js); nunca inline (ver CSP en Seguridad)
 ```
 
 Flujo de una peticion: `public/index.php` -> `Router::dispatch()` resuelve la
@@ -52,7 +53,7 @@ Convenciones por capa (seguirlas al anadir codigo nuevo):
 - **Service**: contiene reglas de negocio y abre transacciones PDO (`beginTransaction/commit/rollBack`) cuando una operacion toca varias tablas (p. ej. `NormaService::crearConPublicacionYArticulos`, alta de usuario + roles).
 - **Repository**: unico lugar con SQL. Siempre sentencias preparadas con parametros **nombrados** y distintos por cada aparicion (MySQL con `ATTR_EMULATE_PREPARES => false` no permite repetir el mismo `:nombre` dos veces en la misma consulta). La conexion a BD se resuelve de forma perezosa (no en el constructor), para que los Services/Repositories sean instanciables sin BD disponible en tests unitarios. Ordenamientos/columnas dinamicas usan listas blancas explicitas, nunca el valor crudo del usuario como identificador SQL.
 - **Rutas y roles**: todo endpoint protegido se declara en `routes/web.php` combinando middleware (`AuthMiddleware`, `CuentaActivaMiddleware`, `RoleMiddleware::for([...])`, `CsrfMiddleware` en todo POST/PUT/PATCH/DELETE). La autorizacion se verifica siempre en backend, nunca solo ocultando elementos de la vista.
-- **Vistas**: toda salida de datos de usuario pasa por `View::e()` (`htmlspecialchars` con `ENT_QUOTES`). El contenido de articulos es texto plano (`<textarea>`), nunca se renderiza como HTML.
+- **Vistas**: toda salida de datos de usuario pasa por `View::e()` (`htmlspecialchars` con `ENT_QUOTES`). El contenido de articulos es texto plano (`<textarea>`), nunca se renderiza como HTML. El CSP (ver Seguridad) bloquea `<script>` inline: toda logica de cliente nueva va en `public/assets/js/`, cargada con `<script src="assets/js/...">`; datos del servidor hacia ese JS se pasan por atributos `data-*` escapados con `View::e()`, nunca interpolando PHP dentro de un bloque `<script>`.
 
 ### Roles (`RoleMiddleware::for([...])` en `routes/web.php`)
 
@@ -80,6 +81,7 @@ muestra "Vigencia pendiente de verificacion".
 - `App\Core\Logger` redacta automaticamente claves sensibles (`password`, `token`, `secret`, `authorization`, etc.) antes de escribir en `storage/logs/app.log`.
 - El respaldo de base de datos (`App\Services\BackupService`) se genera solo via PDO (sin invocar `mysqldump`), restringido a `ADMINISTRADOR`, y queda registrado en la tabla `auditoria`.
 - Nunca commitear `.env`; usar `.env.example` como referencia y `.env.testing` para la base de datos de pruebas de integracion.
+- `SecurityHeadersMiddleware` fija un `Content-Security-Policy` con `script-src 'self' https://cdn.jsdelivr.net` (sin `'unsafe-inline'`): cualquier `<script>` inline en una vista es bloqueado silenciosamente por el navegador. No agregar `'unsafe-inline'` para "arreglarlo"; mover el JS a `public/assets/js/`.
 
 ## Pendientes conocidos (no reimplementar sin discutirlo)
 
