@@ -78,6 +78,7 @@ final class BusquedaService
         $offset = max(0, ($pagina - 1) * $porPagina);
         $sql = "SELECT a.id AS articulo_id, a.articulo_numero, a.titulo AS articulo_titulo,
                        SUBSTRING(a.contenido, 1, 220) AS fragmento,
+                       a.contenido AS contenido_completo,
                        n.id AS norma_id, n.titulo AS norma_titulo, n.numero_norma, n.estado,
                        {$selectRelevancia}
                 {$sqlBase}

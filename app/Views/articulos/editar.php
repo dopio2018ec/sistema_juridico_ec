@@ -32,7 +32,17 @@
         <input type="number" class="form-control" id="orden" name="orden" min="0" value="<?= (int) $articulo['orden'] ?>">
     </div>
     <div class="col-12">
-        <label for="contenido" class="form-label">Contenido vigente</label>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <label for="contenido" class="form-label mb-0">Contenido vigente</label>
+            <div class="btn-group btn-group-sm" role="group">
+                <button type="button" class="btn btn-outline-secondary" id="btnLimpiarContenido" title="Elimina caracteres extraños y espacios múltiples">
+                    <i class="bi bi-eraser"></i> Limpiar
+                </button>
+                <button type="button" class="btn btn-outline-secondary" id="btnColapsoSaltos" title="Convierte saltos de línea suave (PDF) en espacio único">
+                    <i class="bi bi-arrow-right"></i> Sin saltos
+                </button>
+            </div>
+        </div>
         <textarea class="form-control" id="contenido" name="contenido" rows="10" required><?= View::e($articulo['contenido']) ?></textarea>
     </div>
     <div class="col-12">
@@ -40,3 +50,5 @@
         <a href="normas/<?= (int) $articulo['norma_id'] ?>" class="btn btn-outline-secondary">Cancelar</a>
     </div>
 </form>
+
+<script src="assets/js/articulos.js"></script>

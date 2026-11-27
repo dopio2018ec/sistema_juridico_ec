@@ -73,6 +73,9 @@
                             <?php endif; ?>
                         </td>
                         <td class="text-end">
+                            <?php $tituloArticulo = $articulo['articulo_numero'] . ($articulo['titulo'] ? ' - ' . $articulo['titulo'] : ''); ?>
+                            <button type="button" class="btn btn-sm btn-outline-info btnVerContenido" data-titulo="<?= View::e($tituloArticulo) ?>" data-contenido="<?= View::e($articulo['contenido']) ?>" title="Ver contenido"><i class="bi bi-eye"></i></button>
+                            <button type="button" class="btn btn-sm btn-outline-warning btnLeerContenido" data-contenido="<?= View::e($articulo['contenido']) ?>" title="Leer en voz alta"><i class="bi bi-volume-up"></i></button>
                             <a href="articulos/<?= (int) $articulo['id'] ?>/editar" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
                             <form method="post" action="articulos/<?= (int) $articulo['id'] ?>/estado" class="d-inline"
                                   data-confirm="¿Cambiar el estado de este articulo?">
@@ -117,8 +120,18 @@
                     <input type="number" name="orden" class="form-control" value="0" min="0">
                 </div>
                 <div class="col-12">
-                    <label class="form-label">Contenido vigente</label>
-                    <textarea name="contenido" class="form-control" rows="4" required></textarea>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="form-label mb-0">Contenido vigente</label>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button type="button" class="btn btn-outline-secondary" id="btnLimpiarContenido" title="Elimina caracteres extraños y espacios múltiples">
+                                <i class="bi bi-eraser"></i> Limpiar
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" id="btnColapsoSaltos" title="Convierte saltos de línea suave (PDF) en espacio único">
+                                <i class="bi bi-arrow-right"></i> Sin saltos
+                            </button>
+                        </div>
+                    </div>
+                    <textarea name="contenido" class="form-control" rows="4" required id="textareaContenido"></textarea>
                 </div>
                 <div class="col-12">
                     <button type="submit" class="btn btn-primary btn-sm">Agregar</button>
@@ -255,3 +268,22 @@
         </details>
     </div>
 </div>
+
+<div class="modal fade" id="modalVerContenido" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitulo"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <pre id="modalContenido" style="white-space: pre-wrap; word-wrap: break-word; max-height: 60vh; overflow-y: auto;"></pre>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="assets/js/articulos.js"></script>

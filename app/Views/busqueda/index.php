@@ -44,13 +44,22 @@
     <p class="text-muted"><?= (int) $total ?> resultado(s) encontrado(s).</p>
     <div class="list-group mb-3">
         <?php foreach ($resultados as $fila): ?>
-            <a href="normas/<?= (int) $fila['norma_id'] ?>" class="list-group-item list-group-item-action">
-                <div class="d-flex justify-content-between">
-                    <strong><?= View::e($fila['norma_titulo']) ?></strong>
-                    <span class="badge bg-secondary">Art. <?= View::e($fila['articulo_numero']) ?></span>
+            <?php $tituloArticulo = View::e($fila['norma_titulo']) . ' - Art. ' . View::e($fila['articulo_numero']); ?>
+            <div class="list-group-item">
+                <div class="d-flex justify-content-between align-items-start">
+                    <a href="normas/<?= (int) $fila['norma_id'] ?>" class="text-decoration-none flex-grow-1">
+                        <strong><?= View::e($fila['norma_titulo']) ?></strong>
+                    </a>
+                    <div class="d-flex align-items-center gap-2 ms-2">
+                        <span class="badge bg-secondary">Art. <?= View::e($fila['articulo_numero']) ?></span>
+                        <button type="button" class="btn btn-sm btn-outline-info btnVerContenido" data-titulo="<?= $tituloArticulo ?>" data-contenido="<?= View::e($fila['contenido_completo']) ?>" title="Ver contenido"><i class="bi bi-eye"></i></button>
+                        <button type="button" class="btn btn-sm btn-outline-warning btnLeerContenido" data-contenido="<?= View::e($fila['contenido_completo']) ?>" title="Leer en voz alta"><i class="bi bi-volume-up"></i></button>
+                    </div>
                 </div>
-                <div class="small text-muted"><?= View::e(strip_tags((string) $fila['fragmento'])) ?>...</div>
-            </a>
+                <a href="normas/<?= (int) $fila['norma_id'] ?>" class="text-decoration-none text-muted">
+                    <div class="small"><?= View::e(strip_tags((string) $fila['fragmento'])) ?>...</div>
+                </a>
+            </div>
         <?php endforeach; ?>
         <?php if ($resultados === []): ?>
             <div class="list-group-item text-muted">No se encontraron resultados para los filtros indicados.</div>
@@ -71,3 +80,22 @@
 <?php else: ?>
     <p class="text-muted">Ingrese al menos un criterio de busqueda.</p>
 <?php endif; ?>
+
+<div class="modal fade" id="modalVerContenido" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitulo"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <pre id="modalContenido" style="white-space: pre-wrap; word-wrap: break-word; max-height: 60vh; overflow-y: auto;"></pre>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="assets/js/articulos.js"></script>
